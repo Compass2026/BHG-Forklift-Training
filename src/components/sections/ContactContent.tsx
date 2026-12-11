@@ -41,9 +41,9 @@ const contactDetails = [
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
-export default function ContactContent() {
+export default function ContactContent({ questionnaireEmail = false }: { questionnaireEmail?: boolean }) {
   const [focused, setFocused] = useState<string | null>(null);
-  const [state, formAction, pending] = useInquiryAction();
+  const [state, formAction, pending] = useInquiryAction(questionnaireEmail);
 
   const inputClass = (name: string) =>
     `w-full px-4 py-3 rounded-xl border text-sm text-bhg-black placeholder-gray-400 bg-white outline-none transition-all duration-200 ${
@@ -239,6 +239,7 @@ export default function ContactContent() {
                   id="contact-email-input"
                   name="email"
                   type="email"
+                  aria-describedby={questionnaireEmail ? "contact-questionnaire-notice" : undefined}
                   required
                   autoComplete="email"
                   disabled={pending}
@@ -248,6 +249,11 @@ export default function ContactContent() {
                   onFocus={() => setFocused("email")}
                   onBlur={() => setFocused(null)}
                 />
+                {questionnaireEmail && (
+                  <p id="contact-questionnaire-notice" className="mt-1 text-xs text-bhg-gray-dark">
+                    Use an email address you check. We&apos;ll send your training questionnaire there.
+                  </p>
+                )}
                 {state.errors.email && (
                   <p className="mt-1.5 text-xs font-medium text-red-600">
                     {state.errors.email}

@@ -1,3 +1,4 @@
+import { deliverQuestionnaire, newQuestionnaireRequest } from "./inquiry-questionnaire";
 import { CONTACT } from "./site";
 import { acceptInquiry, crmConfig, deliverInquiry, digest, type Store } from "./inquiry-delivery";
 import { Resend } from "resend";
@@ -23,7 +24,7 @@ import {
 
 export async function submitInquiry(
   formData: FormData,
-  dependencies: { store: Store; referer: string | null; defer: (work: () => Promise<void>) => void },
+  dependencies: { store: Store; referer: string | null; defer: (work: () => Promise<void>) => void; questionnaire?: { network: string | null } },
 ): Promise<ContactFormState> {
   // Honeypot — real visitors never see this field, bots fill it in.
   if (String(formData.get("website") ?? "").trim() !== "") {
@@ -83,6 +84,7 @@ export async function submitInquiry(
   };
 
   if (mock) return { status: "success", message: "Preview test received. No email or text was sent.", errors: {} };
+  const questionnaire = dependencies.questionnaire ? newQuestionnaireRequest(dependencies.questionnaire.network) : undefined;
   const crm = crmConfig();
   if (crm === "incomplete" || (crm && (!process.env.BLOB_READ_WRITE_TOKEN || !process.env.CRON_SECRET))) {
     console.error("Inquiry configuration incomplete");
@@ -99,7 +101,7 @@ export async function submitInquiry(
     try {
       await acceptInquiry(dependencies.store, {
         version: 1, id, fingerprint, submittedAt: new Date().toISOString(),
-        source: crm.source, intakeUrl: crm.url, email,
+        source: crm.source, intakeUrl: crm.url, email, ...(questionnaire ? { questionnaire } : {}),
         crmPayload: { name: values.name, email: values.email, phone: values.phone || null,
           location: (values.location || values.address).slice(0, 200) || null, service_type: source,
           message: email.text, page_url: pageUrl === "unknown" ? null : pageUrl },
@@ -128,6 +130,17 @@ export async function submitInquiry(
   } catch {
     console.error("Inquiry email unavailable");
     return { status: "error", message: FALLBACK_MESSAGE, errors: {} };
+  }
+
+  // In legacy mail-only mode, never hold or fail the already-accepted inquiry
+  // if the optional questionnaire can't be dispatched.
+  if (questionnaire) {
+    const id = String(formData.get("submissionId") ?? "");
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+      const request = { id, submittedAt: new Date().toISOString(), recipient: values.email, questionnaire };
+      try { dependencies.defer(async () => { await deliverQuestionnaire(dependencies.store, request); }); }
+      catch { console.error("Questionnaire dispatch deferred", { reference: id }); }
+    }
   }
 
   return { status: "success", message: SUCCESS_MESSAGE, errors: {} };

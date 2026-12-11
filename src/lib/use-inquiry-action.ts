@@ -1,9 +1,9 @@
 "use client";
 import { useActionState, useRef } from "react";
-import { submitContactForm } from "@/app/actions/contact";
+import { submitContactForm, submitContactPageForm } from "@/app/actions/contact";
 import { initialContactFormState, type ContactFormState } from "./contact-email";
 
-export function useInquiryAction() {
+export function useInquiryAction(contactPage = false) {
   const attempt = useRef<{ payload: string; id: string } | null>(null);
   return useActionState(async (previous: ContactFormState, data: FormData) => {
     data.set("page_url", window.location.href);
@@ -13,7 +13,7 @@ export function useInquiryAction() {
     }
     data.set("submissionId", attempt.current.id);
     try {
-      const state = await submitContactForm(previous, data);
+      const state = await (contactPage ? submitContactPageForm : submitContactForm)(previous, data);
       if (state.status === "success") attempt.current = null;
       return state;
     } catch {

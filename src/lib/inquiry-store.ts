@@ -29,3 +29,11 @@ export const blobStore: Store = {
 export async function saveCursor(cursor?: string) {
   await put('inquiries/v1/scan-cursor.json', JSON.stringify({ cursor: cursor || null }), { access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json' });
 }
+
+/** Keep hashed rate limits and optional mail receipts only as long as needed. */
+export async function cleanupQuestionnaireGuards(now = new Date()) {
+  if (now.getUTCMinutes() >= 10) return;
+  const expired = new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const { blobs } = await list({ prefix: 'questionnaires/v1/guards/' + expired + '/', limit: 100 });
+  if (blobs.length) await del(blobs.map(blob => blob.pathname));
+}
