@@ -1,6 +1,6 @@
 import { authorized } from "@/lib/inquiry-auth";
 import { crmConfig, drainInquiries } from "@/lib/inquiry-delivery";
-import { blobStore, saveCursor } from "@/lib/inquiry-store";
+import { blobStore, saveCursor, cleanupQuestionnaireGuards } from "@/lib/inquiry-store";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 export async function GET(request: Request) {
@@ -13,6 +13,7 @@ export async function GET(request: Request) {
     const state = await blobStore.read<{ cursor?: string }>("inquiries/v1/scan-cursor.json");
     const result = await drainInquiries(blobStore, crm, state?.cursor || undefined);
     await saveCursor(result.cursor);
+    await cleanupQuestionnaireGuards().catch(() => console.error('Questionnaire rate-limit cleanup deferred'));
     return reply({ ok: true, ...result }, 200);
   } catch {
     console.error("Inquiry retry unavailable");

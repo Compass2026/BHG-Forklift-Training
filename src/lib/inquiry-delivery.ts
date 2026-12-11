@@ -1,3 +1,4 @@
+import { deliverQuestionnaire, type QuestionnaireRequest } from "./inquiry-questionnaire";
 import { createHash } from 'node:crypto';
 
 export type Crm = { url: string; source: string; token: string };
@@ -6,6 +7,7 @@ export type Inquiry = {
   source: string; intakeUrl: string;
   email: { from: string; to: string[]; reply_to: string; subject: string; text: string; html: string };
   crmPayload: Record<string, string | null>;
+  questionnaire?: QuestionnaireRequest;
 };
 export type Store = {
   read<T>(key: string): Promise<T | null>;
@@ -54,6 +56,9 @@ export async function deliverInquiry(store: Store, id: string, crm: Crm, now = D
     console.error('Inquiry delivery needs attention', { reference: id, reason: 'destination_changed' });
     return 'attention';
   }
+  const followUp = inquiry.questionnaire
+    ? deliverQuestionnaire(store, { id, submittedAt: inquiry.submittedAt, recipient: inquiry.email.reply_to, questionnaire: inquiry.questionnaire }, now)
+    : null;
   let email = await store.read<Receipt>(receiptKey(id, 'emailed'));
   let attention = false;
   if (!email) {
@@ -76,8 +81,8 @@ export async function deliverInquiry(store: Store, id: string, crm: Crm, now = D
       } catch { console.error('Inquiry email pending', { reference: id }); }
     }
   }
-  let saved = false;
-  try {
+  let saved = Boolean(inquiry.questionnaire && await store.read<Receipt>(receiptKey(id, 'crm-saved')));
+  if (!saved) try {
     const response = await fetch(crm.url, {
       method: 'POST', headers: { Authorization: `Bearer ${crm.token}`, 'X-Compass-Source': crm.source, 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...inquiry.crmPayload, submission_id: id, submitted_at: inquiry.submittedAt, email_status: email ? 'accepted' : 'not_reported', email_provider_id: email?.emailId || null }),
@@ -87,7 +92,12 @@ export async function deliverInquiry(store: Store, id: string, crm: Crm, now = D
     saved = response.ok && result.ok === true;
     if (!saved) console.error('Inquiry CRM pending', { reference: id, status: response.status });
   } catch { console.error('Inquiry CRM pending', { reference: id }); }
-  if (saved && email) {
+  if (followUp && await followUp === 'pending') {
+    // Only remember a successful CRM delivery once office email is accepted;
+    // otherwise keep the legacy CRM status update on the next retry.
+    if (saved && email) await store.create(receiptKey(id, 'crm-saved'), { fingerprint: inquiry.fingerprint });
+    if (saved && email) return 'pending';
+  } else if (saved && email) {
     // Write a permanent non-PII tombstone before deleting the private payload.
     // A process crash or repeated browser request cannot start delivery again.
     await store.create(receiptKey(id, 'completed'), { fingerprint: inquiry.fingerprint, completedAt: new Date(now).toISOString() });

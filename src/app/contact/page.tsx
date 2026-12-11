@@ -1,3 +1,4 @@
+import { questionnaireEnabled } from "@/lib/inquiry-questionnaire";
 import type { Metadata } from "next";
 import Schema from "@/components/Schema";
 import { breadcrumbSchema } from "@/lib/schema";
@@ -74,7 +75,7 @@ export default function ContactPage() {
       </section>
 
       {/* ── Contact Split (client component for form interactivity) ── */}
-      <ContactContent />
+      <ContactContent questionnaireEmail={questionnaireEnabled()} />
     </>
   );
 }
