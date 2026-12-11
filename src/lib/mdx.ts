@@ -4,7 +4,24 @@ import matter from "gray-matter";
 
 const BLOG_DIR = path.join(process.cwd(), "content", "blog");
 
+export type BlogHero = { src: string; alt: string; width: number; height: number; illustrative: boolean };
+
+/** Only immutable local blog images are eligible for automatic publication. */
+export function parseBlogHero(value: unknown): BlogHero | undefined {
+  if (value == null) return undefined;
+  if (typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid blog hero");
+  const h = value as Record<string, unknown>;
+  if (typeof h.src !== "string" || !/^\/blog\/images\/[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{12}\.(?:png|jpe?g|webp)$/.test(h.src)
+      || typeof h.alt !== "string" || !h.alt.trim() || h.alt.length > 250
+      || typeof h.width !== "number" || !Number.isInteger(h.width) || h.width < 1
+      || typeof h.height !== "number" || !Number.isInteger(h.height) || h.height < 1
+      || typeof h.illustrative !== "boolean") throw new Error("Invalid blog hero");
+  return { src: h.src, alt: h.alt, width: h.width, height: h.height, illustrative: h.illustrative };
+}
+
 export interface PostMeta {
+  tldr?: string;
+  heroImage?: BlogHero;
   slug: string;
   title: string;
   date: string;
@@ -25,6 +42,8 @@ function toMeta(slug: string, data: Record<string, unknown>): PostMeta {
   const date = str(data.date);
   return {
     slug,
+    tldr: str(data.tldr) || undefined,
+    heroImage: parseBlogHero(data.hero_image),
     metaTitle: str(data.meta_title) || undefined,
     h1: str(data.h1) || undefined,
     compassRelease: str(data.compass_release_hash) || undefined,

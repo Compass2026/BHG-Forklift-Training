@@ -5,7 +5,7 @@ import { getAllPosts, getPostBySlug } from "../src/lib/mdx";
 
 test("site advertises Compass's lossless approved Markdown blog contract", () => {
   const contract=JSON.parse(fs.readFileSync("compass-blog.json","utf8"));
-  assert.deepEqual(contract,{version:1,adapter:"markdown_blog",keyword_provenance:true,markdown:true,seo_fields:true});
+  assert.deepEqual(contract,{version:1,adapter:"markdown_blog",keyword_provenance:true,markdown:true,seo_fields:true,tldr:true,hero_image:true,hero_image_dir:"public/blog/images",hero_image_url_prefix:"/blog/images/"});
 });
 test("existing editorial blog posts remain readable", () => {
   const posts=getAllPosts();
