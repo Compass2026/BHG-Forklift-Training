@@ -122,6 +122,21 @@ export default function ContactContent() {
               })}
             </div>
 
+            <div className="mt-8 rounded-xl border border-gray-200 bg-white p-5">
+              <h3 className="text-base font-bold text-bhg-black">Plan training offline</h3>
+              <p className="mt-1 text-sm text-bhg-gray-dark">
+                Download the fillable questionnaire, save your answers, and
+                send it to your BHG representative.
+              </p>
+              <a
+                href="/forms/bhg-forklift-training-inquiry.pdf"
+                download
+                className="mt-3 inline-block text-sm font-semibold text-bhg-black underline underline-offset-4 hover:text-bhg-orange focus-visible:outline-2 focus-visible:outline-offset-4"
+              >
+                Download the forklift training questionnaire (fillable PDF)
+              </a>
+            </div>
+
             {/* Divider accent */}
             <div className="flex items-center gap-3 mt-12">
               <span className="h-px w-12 bg-bhg-orange rounded-full" />
