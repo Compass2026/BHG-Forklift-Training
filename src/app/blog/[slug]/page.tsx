@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { getAllPosts, getPostBySlug, postTitle } from "@/lib/mdx";
 import Schema from "@/components/Schema";
 import { blogPostingSchema, breadcrumbSchema } from "@/lib/schema";
@@ -33,6 +34,7 @@ export async function generateMetadata({
       title: post.title,
       description: post.excerpt,
       type: "article",
+      ...(post.heroImage ? { images: [{ url: post.heroImage.src, alt: post.heroImage.alt, width: post.heroImage.width, height: post.heroImage.height }] } : {}),
       publishedTime: post.date,
       authors: post.author ? [post.author] : undefined,
     },
@@ -135,6 +137,22 @@ export default async function BlogPostPage({
 
       {/* ── Article Body ───────────────────────────────────────── */}
       <article className="max-w-3xl mx-auto px-6 py-14">
+        {post.tldr && (
+          <section aria-label="Article summary" className="mb-8 rounded-xl bg-gray-50 border border-gray-200 p-6 text-gray-800 leading-relaxed">
+            <p><strong>TL;DR:</strong> {post.tldr}</p>
+          </section>
+        )}
+        {post.heroImage && (
+          <figure className="mb-10">
+            <Image src={post.heroImage.src} alt={post.heroImage.alt}
+              width={post.heroImage.width} height={post.heroImage.height}
+              unoptimized loading="eager" className="w-full h-auto rounded-xl" />
+            {post.heroImage.illustrative && (
+              <figcaption className="mt-2 text-sm text-gray-500">Editorial illustration, not a photograph of BHG's work.</figcaption>
+            )}
+          </figure>
+        )}
+
         <div className="prose prose-slate lg:prose-lg prose-headings:font-bold prose-headings:text-bhg-black prose-a:text-bhg-orange prose-a:no-underline hover:prose-a:underline prose-strong:text-bhg-black max-w-none">
           <PostContent />
         </div>

@@ -85,6 +85,7 @@ export function organizationSchema() {
 }
 
 export type BlogPostingInput = {
+  heroImage?: { src: string };
   slug: string;
   title: string;
   excerpt: string;
@@ -115,6 +116,6 @@ export function blogPostingSchema(post: BlogPostingInput) {
       name: SITE_NAME,
       logo: { "@type": "ImageObject", url: `${SITE_URL}/bhg-logo.png` },
     },
-    image: `${SITE_URL}/bhg-logo.png`,
+    image: post.heroImage ? `${SITE_URL}${post.heroImage.src}` : `${SITE_URL}/bhg-logo.png`,
   };
 }
