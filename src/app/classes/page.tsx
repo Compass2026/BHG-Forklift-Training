@@ -11,9 +11,9 @@ import { breadcrumbSchema, faqPageSchema } from "@/lib/schema";
 
 // ─── SEO ──────────────────────────────────────────────────────────────────────
 
-const TITLE = "Forklift Certification Training: OSHA Classes 1–7 | BHG";
+const TITLE = "Forklift Training & Certification: OSHA Classes 1–7 | BHG";
 const DESCRIPTION =
-  "Onsite forklift certification training for all seven OSHA truck classes: formal instruction, hands-on practice and the workplace evaluation OSHA requires.";
+  "Forklift training that comes to you: onsite OSHA certification for all seven truck classes, with formal instruction, hands-on practice and the evaluation.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -70,7 +70,7 @@ export default function ClassesPage() {
             <span className="text-bhg-orange">OSHA Classes 1–7</span>
           </>
         }
-        subheadline="Onsite operator training and evaluations on the trucks your team actually drives."
+        subheadline="Forklift training that comes to you: onsite operator training and evaluations on the trucks your team actually drives."
         body="OSHA's powered industrial truck standard, 29 CFR 1910.178(l), requires every forklift operator to be trained and evaluated before operating on their own, and re-evaluated at least every three years. We deliver all of it at your facility."
         ctaPrimary={{ href: "/contact", label: "Schedule Training" }}
         ctaSecondary={{ href: "#classes", label: "Choose a Class" }}
@@ -98,6 +98,23 @@ export default function ClassesPage() {
               truck (its controls, capacity, stability and inspection) and the
               workplace (surfaces, ramps, pedestrian traffic, narrow aisles and
               ventilation). We build each session around both.
+            </p>
+            <h3 className="mt-8 text-xl font-bold text-bhg-black">
+              Looking for Forklift Training Near You?
+            </h3>
+            <p className="mt-3 text-gray-600 leading-relaxed">
+              You don&apos;t need to send operators to a training center. Because
+              the rule calls for training on the trucks and conditions of your
+              own workplace, we bring the formal instruction, the hands-on
+              practice and the evaluation to your facility.{" "}
+              <Link href="/locations" className="text-bhg-orange font-semibold hover:underline">
+                See where we train
+              </Link>{" "}
+              or{" "}
+              <Link href="/contact" className="text-bhg-orange font-semibold hover:underline">
+                schedule a session
+              </Link>
+              .
             </p>
           </div>
 
